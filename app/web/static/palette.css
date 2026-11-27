@@ -1,0 +1,87 @@
+/* =====================================================================
+   Site palette + background  — put this at the TOP of your stylesheet
+   (or replace your existing :root colour block with it).
+
+   "Deep navy + true blue, with teal and sky-blue accents"
+   Every text/background pair below passes WCAG AA (4.5:1 or better).
+
+   Light theme only: the site stays light even when the device is in
+   dark mode (color-scheme: light also keeps form controls and
+   scrollbars light).
+   ===================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* base */
+  --bg:         #f3f6fc;   /* cool off-white instead of flat grey/white */
+  --surface:    #ffffff;
+  --surface-2:  #eef2fa;
+  --line:       #e0e6f1;
+  --ink:        #0b1324;   /* near-black navy, 17:1 on --bg */
+  --muted:      #4f5d78;   /* 6.1:1 on --bg */
+
+  /* brand */
+  --accent:     #1f64e0;   /* true blue, white text 5.3:1 */
+  --accent-ink: #ffffff;
+  --accent-2:   #0fb5a6;   /* teal — decorative only (glows, gradients), not for text */
+  --accent-3:   #0ea5e9;   /* sky blue — decorative only */
+
+  /* severity (keep these names if your .sev-* classes already use them) */
+  --info:   #1d4ed8;  --info-bg:   #e6eeff;
+  --low:    #0b7a57;  --low-bg:    #e0f5ec;
+  --medium: #935400;  --medium-bg: #fdf0d8;
+  --high:   #b4233a;  --high-bg:   #fde7ea;
+
+  --shadow: 0 1px 2px rgb(11 19 36 / .04), 0 8px 24px -12px rgb(11 19 36 / .12);
+
+  /* background layers */
+  --glow-1: rgb(31 100 224 / .18);
+  --glow-2: rgb(15 181 166 / .16);
+  --glow-3: rgb(14 165 233 / .12);
+  --grid-dot: rgb(11 19 36 / .07);
+  --grain-opacity: .035;
+}
+
+/* ---------- page background ----------
+   Three layers, all pure CSS (no image downloads):
+   1. an "aurora" of soft colour glows across the top of the page
+   2. a faint dot grid that fades out as you scroll down
+   3. a very light film grain so large areas don't look flat            */
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+}
+
+/* 1 + 2: aurora glows and dot grid (fixed, so it doesn't repaint on scroll) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(42rem 26rem at 15% -6%,  var(--glow-1), transparent 70%),
+    radial-gradient(36rem 24rem at 88% 2%,   var(--glow-2), transparent 70%),
+    radial-gradient(40rem 28rem at 55% 38%,  var(--glow-3), transparent 72%),
+    radial-gradient(circle at 1px 1px, var(--grid-dot) 1px, transparent 0) 0 0 / 24px 24px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, rgb(0 0 0 / .35) 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, #000 45%, rgb(0 0 0 / .35) 100%);
+}
+
+/* 3: grain */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* text selection in brand colour */
+::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); color: var(--ink); }

@@ -1,75 +1,122 @@
 {% extends "base.html" %}
 {% block title %}Scan a file · Deep File Analysis{% endblock %}
 {% block content %}
-<div class="back-row"><a class="back" href="{{ url_for('web.home') }}">&larr; Back to homepage</a></div>
-<section class="hero">
-  <h1>Analyse a file</h1>
-  <p class="lede">Drop in any file and get its hashes, real file type, structure and rule matches in one report.</p>
-</section>
+<link rel="stylesheet" href="{{ url_for('static', filename='scan.css') }}">
 
-{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+<div class="scan-page">
+  <div class="back-row">
+    <a class="back" href="{{ url_for('web.home') }}">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      Back to homepage
+    </a>
+  </div>
 
-<form id="scan-form" action="{{ url_for('web.scan') }}" method="post" enctype="multipart/form-data">
-  <label class="drop" for="file">
-    <svg class="drop-icon" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
-    </svg>
-    <span class="drop-title" id="drop-text">Choose a file or drop it here</span>
-    <span class="drop-sub" id="drop-sub">Any file type &middot; up to 50 MB</span>
-    <input id="file" type="file" name="file" required>
-  </label>
-  <fieldset class="modes">
-    <legend>Choose scan mode</legend>
-    <label class="mode">
-      <input type="radio" name="mode" value="fast">
-      <span class="mode-body">
-        <span class="mode-title">Fast Scan</span>
-        <span class="mode-time">Results in seconds</span>
-        <ul>
-          <li>PE header analysis</li>
-          <li>YARA signature matching</li>
-          <li>String extraction</li>
-          <li>Import table review</li>
-        </ul>
+  <section class="hero scan-hero">
+    <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Step 1 of 2 · Upload</p>
+    <h1>Analyse a file</h1>
+    <p class="lede">Drop in any file and get its hashes, real file type, structure and rule matches in one report.</p>
+  </section>
+
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+
+  <form id="scan-form" class="scan-card" action="{{ url_for('web.scan') }}" method="post" enctype="multipart/form-data">
+    <label class="drop" for="file">
+      <span class="drop-icon-wrap" aria-hidden="true">
+        <svg class="drop-icon" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+        </svg>
+        <svg class="drop-done" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/>
+        </svg>
       </span>
+      <span class="drop-title" id="drop-text">Choose a file or drop it here</span>
+      <span class="drop-sub" id="drop-sub">Any file type &middot; up to 50 MB</span>
+      <span class="drop-btn" aria-hidden="true">Browse files</span>
+      <input id="file" type="file" name="file" required>
     </label>
-    <label class="mode">
-      <input type="radio" name="mode" value="hybrid" checked>
-      <span class="mode-body">
-        <span class="mode-badge">Recommended</span>
-        <span class="mode-title">Hybrid Scan</span>
-        <span class="mode-time">2&ndash;10 min &middot; Full pipeline</span>
-        <ul>
-          <li>Everything in Fast Scan</li>
-          <li>Live sandbox execution</li>
-          <li>Behavioral timeline</li>
-          <li>MITRE ATT&amp;CK mapping</li>
-          <li>VirusTotal cross-reference</li>
-        </ul>
-      </span>
-    </label>
-  </fieldset>
-  <button id="scan-btn" type="submit">Scan file</button>
-</form>
 
-<p class="alt-action">
-  <a class="btn-link" href="{{ url_for('web.history') }}">
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-    View scan history
-  </a>
-</p>
+    <fieldset class="modes">
+      <legend>Choose scan mode</legend>
+      <div class="mode-grid">
+        <label class="mode">
+          <input type="radio" name="mode" value="fast">
+          <span class="mode-body">
+            <span class="mode-check" aria-hidden="true"></span>
+            <span class="mode-head">
+              <span class="mode-icon" aria-hidden="true">
+                <svg class="i" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              </span>
+              <span>
+                <span class="mode-title">Fast Scan</span>
+                <span class="mode-time">Results in seconds</span>
+              </span>
+            </span>
+            <ul>
+              <li>PE header analysis</li>
+              <li>YARA signature matching</li>
+              <li>String extraction</li>
+              <li>Import table review</li>
+            </ul>
+          </span>
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="hybrid" checked>
+          <span class="mode-body">
+            <span class="mode-badge">Recommended</span>
+            <span class="mode-check" aria-hidden="true"></span>
+            <span class="mode-head">
+              <span class="mode-icon" aria-hidden="true">
+                <svg class="i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.6 9.6A2 2 0 0 0 6.1 21.6h11.8a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7.5 15h9"/></svg>
+              </span>
+              <span>
+                <span class="mode-title">Hybrid Scan</span>
+                <span class="mode-time">2&ndash;10 min &middot; Full pipeline</span>
+              </span>
+            </span>
+            <ul>
+              <li>Everything in Fast Scan</li>
+              <li>Live sandbox execution</li>
+              <li>Behavioral timeline</li>
+              <li>MITRE ATT&amp;CK mapping</li>
+              <li>VirusTotal cross-reference</li>
+            </ul>
+          </span>
+        </label>
+      </div>
+    </fieldset>
 
-<details class="types-box">
-  <summary>Which file types can I scan in the hybrid scan mode?</summary>
-  <p class="muted small">Fast scans read any file up to 50 MB. Hybrid scans also run it, for the types below.</p>
-  {% include "filetypes.html" %}
-</details>
+    <button id="scan-btn" type="submit">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+      Scan file
+    </button>
+    <p class="scan-note">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      Your file is never opened on your computer. Please don’t upload files with private information.
+    </p>
+  </form>
+
+  <p class="alt-action">
+    <a class="btn-link" href="{{ url_for('web.history') }}">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      View scan history
+    </a>
+  </p>
+
+  <details class="types-box">
+    <summary>Which file types can I scan in the hybrid scan mode?</summary>
+    <div class="types-box-body">
+      <p class="muted small">Fast scans read any file up to 50 MB. Hybrid scans also run it, for the types below.</p>
+      {% include "filetypes.html" %}
+    </div>
+  </details>
+</div>
 
 <script>
 (function () {
   const form = document.getElementById('scan-form');
   const input = document.getElementById('file');
   const sub = document.getElementById('drop-sub');
+  const drop = form.querySelector('.drop');
   const ALLOWED = {{ allowed_exts|tojson }};
   const hybrid = () => form.querySelector('input[name=mode]:checked').value === 'hybrid';
   const ok = f => { const i = f.name.lastIndexOf('.'); return i >= 0 && ALLOWED.includes(f.name.slice(i).toLowerCase()); };
@@ -78,13 +125,23 @@
     if (hybrid()) input.setAttribute('accept', ALLOWED.join(','));
     else input.removeAttribute('accept');
     if (!input.files.length) {                        // don't overwrite a chosen file's details
-      sub.textContent = hybrid() ? 'Supported types only \u00b7 up to 50 MB' : 'Any file type \u00b7 up to 50 MB';
+      sub.textContent = hybrid() ? 'Supported types only · up to 50 MB' : 'Any file type · up to 50 MB';
     }
     sub.style.color = '';
+    drop.classList.remove('is-error');
   }
   form.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', sync));
-  input.addEventListener('change', () => { sub.style.color = ''; });
+  input.addEventListener('change', () => {
+    sub.style.color = '';
+    drop.classList.remove('is-error');
+    drop.classList.toggle('has-file', input.files.length > 0);
+  });
   sync();
+
+  // highlight the drop zone while a file is dragged over it
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, () => drop.classList.add('is-over')));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, () => drop.classList.remove('is-over')));
+  drop.addEventListener('drop', () => setTimeout(() => drop.classList.toggle('has-file', input.files.length > 0), 0));
 
   form.addEventListener('submit', e => {
     const f = input.files[0];
@@ -93,6 +150,7 @@
       e.stopImmediatePropagation();                   // keeps the loading screen from starting
       sub.textContent = 'Hybrid scans can’t run this file type. Pick Fast Scan, or see the list below.';
       sub.style.color = 'var(--high)';
+      drop.classList.add('is-error');
       const box = document.querySelector('.types-box');
       if (box) box.open = true;
     }
